@@ -1,6 +1,6 @@
 /* ST国試トレーナー 提出先設定（福岡国際医療福祉大学）
    提出先設定ツールで作成済み
-   このファイルを trainer.html と同じフォルダに置いてください。 */
+   このファイルを index.html と同じ場所（GitHubのリポジトリの一番上）に置いてください。 */
 window.ST_SCHOOL = {
   "name": "福岡国際医療福祉大学",
   "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeKfgvt2cm4Gag-P7fGtASelqlyxiaVkSBnXVvl9HpD1yE8Lw/viewform",

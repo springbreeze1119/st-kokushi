@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ST国試トレーナー</title>
+<meta name="theme-color" content="#ff7aa8">
+<meta name="description" content="言語聴覚士国家試験の過去問・予想問題を解いて学べる学習アプリ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ST国試">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* =========================================================
    見た目（色を変えたいときは :root の値だけ変えればOK）
@@ -23,7 +32,7 @@ body{background-image:radial-gradient(var(--pink-l) 1.5px,transparent 1.5px),rad
   background-size:28px 28px;background-position:0 0,14px 14px}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 input,select{font:inherit}
-header{position:sticky;top:0;z-index:30;background:rgba(255,248,241,.92);backdrop-filter:blur(8px);border-bottom:2px dashed var(--line)}
+header{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top);background:rgba(255,248,241,.92);backdrop-filter:blur(8px);border-bottom:2px dashed var(--line)}
 .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px}
 .logo{font-weight:900;font-size:1.05rem;letter-spacing:.02em;white-space:nowrap}
 .logo b{color:var(--pink)}.logo i{font-style:normal;color:var(--mint)}
@@ -124,6 +133,12 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:7px 6px
 .gal .g.err{border-color:var(--red)}
 .field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.85rem;flex:1;min-width:140px}
 .field input{padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:#fff}
+.install{background:var(--mint-l);border:2px solid var(--mint);border-radius:var(--r);padding:14px;margin-bottom:16px;font-size:.88rem;line-height:1.7}
+.install h3{margin:0 0 6px;font-size:.98rem}.install ol{margin:4px 0 6px;padding-left:1.4em}
+.install .x{float:right;font-size:.8rem;color:var(--mute);text-decoration:underline}
+.netbar{background:var(--ink);color:#fff;text-align:center;font-size:.78rem;padding:4px 8px;display:none}
+body.offline .netbar{display:block}
+textarea.code{width:100%;min-height:90px;font:inherit;font-size:.75rem;padding:8px;border:2px solid var(--line);border-radius:12px;word-break:break-all}
 .notice{background:var(--yellow-l);border-radius:12px;padding:10px 12px;font-size:.85rem;line-height:1.6;margin:8px 0}
 pre.preview{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:10px;font-size:.78rem;white-space:pre-wrap;max-height:180px;overflow:auto}
 .big-score{font-size:3rem;font-weight:900;color:var(--pink);text-align:center;line-height:1}
@@ -143,7 +158,7 @@ pre.preview{background:#fff;border:2px dashed var(--line);border-radius:12px;pad
 </style>
 </head>
 <body>
-<header><div class="hwrap">
+<header><div class="netbar">📴 オフライン中：問題は解けます（提出は電波のある場所で）</div><div class="hwrap">
   <div class="logo"><b>ST</b>国試<i>トレーナー</i></div>
   <nav id="nav">
     <button data-v="home">ホーム</button><button data-v="setup">出題</button>
@@ -175,7 +190,8 @@ pre.preview{background:#fff;border:2px dashed var(--line);border-radius:12px;pad
 /* ---------- ① キャラクター画像 ----------
    ・画像は、このHTMLと同じ場所の「chara」フォルダに入れます。
    ・役割と状態は「ファイル名」から自動で読み取ります。
-       形式：  役割の名前＋番号_状態.webp      例） 学生キャラ1_happy-idea.webp
+       形式：  役割の名前＋番号_状態.webp      例） student1_happy-idea.webp（学生キャラ1_happy-idea.webp も可）
+       ※ スマホ公開（GitHub）で確実に表示するため、配布版は英数字のファイル名にしています
        ・役割：ファイル名に含まれる語で判定
            「学生」→学生　「解説」→解説　「アニマル」または「動物」→アニマルサポート　「サポート」→人間サポート
        ・状態：「_」のあとに英単語で。複数は「-」でつなぐ
@@ -186,31 +202,31 @@ pre.preview{background:#fff;border:2px dashed var(--line);border-radius:12px;pad
 const CHARA_DIR = 'chara/';
 const CHARACTERS = [
   // ---- 学生（9：うち8・9は不正解時の泣き顔）----
-  { file:'学生キャラ1_happy-idea.webp',        name:'ひより' },
-  { file:'学生キャラ2_normal.webp',            name:'りく' },
-  { file:'学生キャラ3_happy-combo.webp',       name:'みお',  topics:['聴覚','音響'] },
-  { file:'学生キャラ4_normal-think.webp',  name:'ことね', topics:['聴覚','聴力','補聴'] },
-  { file:'学生キャラ5_happy.webp',             name:'そうた', topics:['聴覚','聴力','補聴','人工内耳'] },
-  { file:'学生キャラ6_normal-think.webp',  name:'ゆな',  topics:['言語発達','小児'] },
-  { file:'学生キャラ7_combo-happy.webp',       name:'はると' },
-  { file:'学生キャラ8_sad.webp',               name:'ゆな',  topics:['言語発達','小児'] },  // ゆな（6）の泣き顔
-  { file:'学生キャラ9_sad.webp',               name:'りく' },                              // りく（2）の泣き顔
+  { file:'student1_happy-idea.webp',        name:'ひより' },
+  { file:'student2_normal.webp',            name:'りく' },
+  { file:'student3_happy-combo.webp',       name:'みお',  topics:['聴覚','音響'] },
+  { file:'student4_normal-think.webp',  name:'ことね', topics:['聴覚','聴力','補聴'] },
+  { file:'student5_happy.webp',             name:'そうた', topics:['聴覚','聴力','補聴','人工内耳'] },
+  { file:'student6_normal-think.webp',  name:'ゆな',  topics:['言語発達','小児'] },
+  { file:'student7_combo-happy.webp',       name:'はると' },
+  { file:'student8_sad.webp',               name:'ゆな',  topics:['言語発達','小児'] },  // ゆな（6）の泣き顔
+  { file:'student9_sad.webp',               name:'りく' },                              // りく（2）の泣き顔
   // ---- 解説（4）----
-  { file:'解説キャラ1_explain.webp',  name:'ハカセ' },
-  { file:'解説キャラ2_explain.webp',  name:'まなぶ先生' },
-  { file:'解説キャラ3_explain.webp',  name:'ひらめき先生' },
-  { file:'解説キャラ4_explain.webp',  name:'しおり先生' },
+  { file:'teacher1_explain.webp',  name:'ハカセ' },
+  { file:'teacher2_explain.webp',  name:'まなぶ先生' },
+  { file:'teacher3_explain.webp',  name:'ひらめき先生' },
+  { file:'teacher4_explain.webp',  name:'しおり先生' },
   // ---- 人間サポート（5）----
-  { file:'サポートキャラ人1_cheer.webp',      name:'はな先輩', topics:['嚥下','摂食'] },
-  { file:'サポートキャラ人2_hint.webp',       name:'るる先輩' },
-  { file:'サポートキャラ人3_hint.webp',       name:'みけ先輩', topics:['嚥下','摂食'] },
-  { file:'サポートキャラ人4_cheer-hint.webp', name:'かい先輩' },
-  { file:'サポートキャラ人5_cheer.webp',      name:'なつ先輩' },
+  { file:'support1_cheer.webp',      name:'はな先輩', topics:['嚥下','摂食'] },
+  { file:'support2_hint.webp',       name:'るる先輩' },
+  { file:'support3_hint.webp',       name:'みけ先輩', topics:['嚥下','摂食'] },
+  { file:'support4_cheer-hint.webp', name:'かい先輩' },
+  { file:'support5_cheer.webp',      name:'なつ先輩' },
   // ---- アニマルサポート（4）----
-  { file:'アニマルサポートキャラ1_praise.webp',      name:'レッサーパンダのパン', topics:['音響','音声'] },
-  { file:'アニマルサポートキャラ2_praise-hint.webp', name:'うさぎのミミ' },
-  { file:'アニマルサポートキャラ3_cheer.webp',       name:'くまのモコ' },
-  { file:'アニマルサポートキャラ4_praise.webp',      name:'ねこのスプーン', topics:['嚥下','摂食'] },
+  { file:'animal1_praise.webp',      name:'レッサーパンダのパン', topics:['音響','音声'] },
+  { file:'animal2_praise-hint.webp', name:'うさぎのミミ' },
+  { file:'animal3_cheer.webp',       name:'くまのモコ' },
+  { file:'animal4_praise.webp',      name:'ねこのスプーン', topics:['嚥下','摂食'] },
 ];
 
 /* ファイル名の語 → 役割・状態の対応表（上から順に判定。「アニマルサポート」はアニマルが先に当たる） */
@@ -363,9 +379,9 @@ function initBank(){
            rounds:[...new Set(Q.filter(q => q.src==='past' && q.rnd).map(q => q.rnd))].sort((a,b) => a-b) };
 }
 function qLabel(q){
-  if(q.src === 'ai') return 'AI予想問題';
+  if(q.src === 'ai') return `AI予想問題 ${q.id || ''}`.trim();   // 問題IDを表示（教員の確認・報告用）
   const m = /^(\d+)([AP])(\d+)/.exec(q.id || '');
-  return m ? `第${m[1]}回 ${m[2]==='A'?'午前':'午後'} ${+m[3]}` : (q.id || '過去問');
+  return m ? `第${m[1]}回 ${m[2]==='A'?'午前':'午後'} ${+m[3] + (m[2]==='P' ? 100 : 0)}` : (q.id || '過去問');  // 午後は問題101〜200
 }
 const domName = dc => BANK.DOM[dc]?.name || dc;
 const subName = sc => BANK.SUB[sc]?.name || sc;
@@ -510,6 +526,7 @@ function renderHome(){
   const t = totals(), c = pickChara('student', ['normal']);
   const hi = new Date().getHours(), greet = hi < 11 ? 'おはよう！' : hi < 18 ? 'こんにちは！' : 'こんばんは！';
   $('#app').innerHTML = `
+  ${installCard()}
   ${DEMO ? `<div class="notice">📦 <b>bank.js</b> が見つからないため、デモ問題（4問）で動いています。このHTMLを <b>bank.js</b> と同じフォルダに置くと全問題が使えます。</div>` : ''}
   <div class="card"><div class="hero"><div class="av">${charaImg(c)}</div>
     <div class="sp">${greet} 今日も国試対策がんばろう。<br><span class="mute">問題バンク：${BANK.Q.length.toLocaleString()}問 ／ 解いた問題：${t.uniq.toLocaleString()}問</span></div></div></div>
@@ -528,6 +545,7 @@ function renderHome(){
   </div>
   <p class="mute" style="text-align:center">成績はこの端末のブラウザにだけ保存され、他の人には共有されません。<br>
   ${FORM_READY ? `結果の提出先：${esc(FORM_CONFIG.schoolName || '設定済み')}` : '結果の提出先：未設定'}</p>`;
+  bindInstallCard();
   $('#hStart').onclick = () => { SFX.click(); go('setup'); };
   $('#hQuick').onclick = () => startSession('normal');
   $('#hWeak').onclick = () => startSession('weak');
@@ -535,7 +553,7 @@ function renderHome(){
 
 /* ------------------------- 出題設定 ------------------------- */
 function defaultSetup(){
-  return { src:'both', rounds:[...BANK.rounds], subs:Object.keys(BANK.SUB), fmt:'mc', count:10, review:true };
+  return { src:'both', rounds:[...BANK.rounds], subs:Object.keys(BANK.SUB), fmt:'mc', count:10, review:true, paper:'', exRound:BANK.rounds[BANK.rounds.length-1] || 0 };
 }
 function getSetup(){
   const d = defaultSetup(), s = Object.assign(d, S.setup || {});
@@ -546,7 +564,20 @@ function tfEligible(q){
   return q.ans.length === 1 && q.need === 1 && !(q.items && q.items.length) && !(q.images && q.images.length)
       && !/図|写真/.test(q.stem || '') && q.choices.length >= 4;
 }
+/* 過去問の本番形式：午前＝問題1〜100（ID の A）、午後＝問題101〜200（ID の P） */
+const PAPER_JA = { am:'午前（問題1〜100）', pm:'午後（問題101〜200）', r100:'100問ランダム' };
+function qSes(q){ const m = /^(\d+)([AP])(\d+)/.exec(q.id || ''); return m ? { s:m[2] === 'A' ? 'am' : 'pm', no:+m[3] } : null; }
+function isPaper(st){ return st.src === 'past' && (st.paper === 'am' || st.paper === 'pm'); }
+function isR100(st){ return st.src === 'past' && st.paper === 'r100'; }
+function countOf(st){ return isPaper(st) ? 9999 : isR100(st) ? 100 : st.count; }
+function paperText(st){
+  if(isPaper(st)) return `第${st.exRound}回 ${PAPER_JA[st.paper]}`;
+  if(isR100(st)) return PAPER_JA.r100;
+  return '';
+}
 function poolFor(st){
+  if(isPaper(st)) return BANK.Q.filter(q => q.src === 'past' && q.rnd === +st.exRound && (qSes(q) || {}).s === st.paper)
+                               .sort((a, b) => qSes(a).no - qSes(b).no);
   return BANK.Q.filter(q =>
     (st.src === 'both' || q.src === st.src) &&
     (q.src !== 'past' || st.rounds.includes(q.rnd)) &&
@@ -568,7 +599,7 @@ function renderSetup(){
       <div class="chips" id="rounds">${BANK.rounds.map(r => `<button class="chip ${SU.rounds.includes(r)?'on':''}" data-r="${r}">第${r}回</button>`).join('') || '<span class="mute">過去問がありません</span>'}</div>
     </div></div>
   <div class="card"><h2>🎯 問題の形式</h2>${seg('fmt',[['mc','5択'],['tf','〇×'],['mix','ミックス']])}
-    <p class="mute" style="margin:8px 0 0">〇×は、5択問題の選択肢を1つずつ「正しい？」の形で出題します（組合せ問題・図の問題は5択で出題）。</p></div>
+    <p class="mute" style="margin:8px 0 0">〇×は、5択問題の選択肢を1つずつ「正しい？」「正解に当たる？」の形で出題します（組合せ問題・図の問題は5択で出題）。</p></div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🗂 科目・単元</h2>
     <div class="row" style="gap:6px"><button class="chip" id="allSub">すべて</button><button class="chip" id="noSub">解除</button></div></div>
     <div style="margin-top:12px" id="doms">${Object.values(BANK.DOM).map(d => `
@@ -576,7 +607,14 @@ function renderSetup(){
         <span style="flex:1">${esc(d.code)}　${esc(d.name)}</span><span class="mute">▾</span></summary>
         <div class="subs chips">${(subsByDom[d.code]||[]).map(s => `<button class="chip" data-s="${esc(s.code)}" ${cnt[s.code]?'':'disabled'}>${esc(s.name)} <span class="mute">${cnt[s.code]||0}</span></button>`).join('')}</div>
       </details>`).join('')}</div></div>
-  <div class="card"><h2>🔢 問題数</h2>${seg('count',[[5,'5'],[10,'10'],[20,'20'],[30,'30'],[50,'50'],[9999,'全部']])}
+  <div class="card"><h2>🔢 問題数</h2><div id="countBox">${seg('count',[[5,'5'],[10,'10'],[20,'20'],[30,'30'],[50,'50'],[9999,'全部']])}</div>
+    <div id="paperBox" style="margin-top:14px">
+      <b style="font-size:.9rem">過去問の本番形式（100問）</b><span class="mute" style="font-size:.8rem">　午前・午後・ランダム</span>
+      <div style="margin-top:8px">${seg('paper',[['','使わない'],['am','午前'],['pm','午後'],['r100','ランダム']])}</div>
+      <div class="row" id="exRoundRow" style="margin-top:10px;gap:8px;font-size:.9rem;font-weight:700">実施回
+        <select id="exRound" style="font-size:1rem;padding:6px 10px;border-radius:10px">${BANK.rounds.slice().reverse().map(r => `<option value="${r}" ${+SU.exRound===r?'selected':''}>第${r}回</option>`).join('')}</select></div>
+      <p class="mute" id="paperNote" style="margin:8px 0 0"></p>
+    </div>
     <label class="row" style="margin-top:12px;font-size:.88rem;font-weight:700"><input type="checkbox" id="rv" ${SU.review?'checked':''}> 「要確認」の付いた問題も出題する</label></div>
   <div class="card" style="position:sticky;bottom:8px;z-index:20">
     <div class="mute" id="poolInfo" style="text-align:center;margin-bottom:8px"></div>
@@ -593,14 +631,21 @@ function renderSetup(){
       const k = ss.filter(x => SU.subs.includes(x)).length;
       cb.className = 'cb' + (ss.length && k === ss.length ? ' on' : k ? ' part' : ''); cb.textContent = ss.length && k === ss.length ? '✓' : k ? '−' : '';
     });
+    const past = SU.src === 'past', pp = isPaper(SU), r1 = isR100(SU);
+    $('#paperBox').style.display = past ? '' : 'none';
+    $('#exRoundRow').style.display = pp ? '' : 'none';
+    $('#countBox').style.opacity = (pp || r1) ? '.35' : '';
+    $('#paperNote').textContent = pp ? '選んだ回の午前（問題1〜100）または午後（問題101〜200）を、問題番号の順にすべて出題します（科目・単元と「要確認」の設定は使いません）。'
+      : r1 ? '上で選んだ実施回・科目の過去問から、100問をランダムに出題します（午前・午後をまたいで選びます）。' : '';
     const n = poolFor(SU).length, w = totals().wrong;
-    $('#poolInfo').textContent = `条件に合う問題：${n.toLocaleString()}問 → ${Math.min(n, SU.count).toLocaleString()}問出題`;
+    $('#poolInfo').textContent = pp ? `${paperText(SU)}：${n}問を問題番号順に出題`
+      : `条件に合う問題：${n.toLocaleString()}問 → ${Math.min(n, countOf(SU)).toLocaleString()}問出題${r1 ? '（100問ランダム）' : ''}`;
     $('#go').disabled = !n; $('#goWeak').disabled = !w; $('#goWeak').textContent = `🔥 弱点克服（${w}）`;
     S.setup = SU; save();
   };
   $('#app').onclick = e => {
     const b = e.target.closest('button,.cb'); if(!b) return;
-    if(b.closest('.seg')){ const k = b.closest('.seg').dataset.k; SU[k] = k === 'count' ? +b.dataset.v : b.dataset.v; }
+    if(b.closest('.seg')){ const k = b.closest('.seg').dataset.k; SU[k] = k === 'count' ? +b.dataset.v : b.dataset.v; if(k === 'count') SU.paper = ''; }
     else if(b.dataset.r){ const r = +b.dataset.r; SU.rounds = SU.rounds.includes(r) ? SU.rounds.filter(x => x !== r) : [...SU.rounds, r]; }
     else if(b.dataset.rq){ SU.rounds = b.dataset.rq === 'all' ? [...BANK.rounds] : b.dataset.rq === 'r5' ? BANK.rounds.slice(-5) : []; }
     else if(b.dataset.s){ const s = b.dataset.s; SU.subs = SU.subs.includes(s) ? SU.subs.filter(x => x !== s) : [...SU.subs, s]; }
@@ -616,15 +661,23 @@ function renderSetup(){
     SFX.click(); paint();
   };
   $('#rv').onchange = e => { SU.review = e.target.checked; paint(); };
+  $('#exRound').onchange = e => { SU.exRound = +e.target.value; SFX.click(); paint(); };
   paint();
 }
 
 /* ------------------------- 出題セッション ------------------------- */
 let SES = null;
+/* 否定形（「〜ないのは」「誤っているのは」など）の問題は、
+   「正しい？」ではなく「正解に当たる？」と聞く。○＝正解の選択肢、×＝正解ではない */
 function tfKind(stem){
-  if(/(誤って|誤り|正しくない|適切でない|不適切|該当しない|含まれない|みられない|でないのはどれか|ないのはどれか)/.test(stem)) return 'neg';
+  if(/(誤って|誤り|正しくない|適切でない|不適切|該当しない|含まれない|みられない|ないのはどれか|ないもの)/.test(stem)) return 'neg';
   if(/(正しいのはどれか|適切なのはどれか)/.test(stem)) return 'pos';
   return 'ans';
+}
+function tfAsk(kind){
+  if(kind === 'neg') return 'この記述は、問いの正解に当たる？';
+  if(kind === 'pos') return 'この記述は正しい？';
+  return 'この選択肢は「正答」？';
 }
 function makeItem(q, fmt){
   let f = fmt === 'mix' ? (tfEligible(q) && Math.random() < .5 ? 'tf' : 'mc') : fmt;
@@ -632,14 +685,15 @@ function makeItem(q, fmt){
   if(f === 'mc') return { q, fmt:'mc' };
   const a = q.ans[0] - 1, others = q.choices.map((_, i) => i).filter(i => i !== a);
   const ci = Math.random() < .45 ? a : rnd(others), isAns = ci === a, kind = tfKind(q.stem || '');
-  return { q, fmt:'tf', ci, kind, truth: kind === 'neg' ? !isAns : isAns };
+  /* 聞き方を「正解に当たる？」に統一したので、○＝その選択肢が正答（isAns）で固定 */
+  return { q, fmt:'tf', ci, kind, truth: isAns };
 }
 function startSession(mode){
   const st = getSetup();
   let pool = mode === 'weak' ? Object.keys(S.wrong).map(id => BANK.byId[id]).filter(Boolean) : poolFor(st);
   if(mode === 'weak' && st.fmt === 'tf' && pool.some(tfEligible)) pool = pool.filter(tfEligible);
   if(!pool.length){ alert(mode === 'weak' ? '弱点リストは空です。すばらしい！' : '条件に合う問題がありません。'); return; }
-  const qs = shuffle(pool).slice(0, Math.min(st.count, pool.length));
+  const qs = mode !== 'weak' && isPaper(st) ? pool : shuffle(pool).slice(0, Math.min(countOf(st), pool.length));
   const fmt = mode === 'weak' && st.fmt === 'tf' && !pool.some(tfEligible) ? 'mc' : st.fmt;
   SES = { mode, st, fmt, items:qs.map(q => makeItem(q, fmt)), i:0, res:[], combo:0, maxCombo:0, prevWrong:false, done:false, t0:Date.now() };
   go('quiz');
@@ -657,7 +711,7 @@ function renderQuiz(){
   if(it.fmt === 'tf'){
     body = `<div class="mute" style="font-weight:700">問：${br(q.stem)}</div>
       <div class="tfcard">「${br(q.choices[it.ci])}」</div>
-      <div class="tfask">${it.kind === 'ans' ? 'この選択肢は「正答」？' : 'この記述は正しい？'}</div>
+      <div class="tfask">${tfAsk(it.kind)}</div>
       <div class="tfbtns"><button class="tfbtn o" data-tf="1">〇</button><button class="tfbtn x" data-tf="0">×</button></div>`;
   }else{
     body = `<div class="stem">${br(q.stem)}${q.need===2?' <span class="badge rv">2つ選ぶ</span>':''}</div>${items}${imgs}
@@ -733,7 +787,10 @@ function renderFeedback(it, ok, conquered){
   let verdict = ok ? `⭕ 正解！${conquered ? '　弱点克服🎉' : ''}` : '❌ 不正解…';
   let sub = '';
   if(it.fmt === 'tf'){
-    sub = `正しくは <b>${it.truth ? '〇' : '×'}</b>。この問題の正答は ${ansTxt} 「${esc(q.choices[q.ans[0]-1])}」`;
+    const ansPart = `この問題の正答は ${ansTxt} 「${esc(q.choices[q.ans[0]-1])}」`;
+    sub = it.kind === 'pos'
+      ? `正しくは <b>${it.truth ? '〇' : '×'}</b>。${ansPart}`
+      : `この記述は正解に<b>${it.truth ? '当たります（〇）' : '当たりません（×）'}</b>。${ansPart}`;
   }else sub = `正答：<b>${ansTxt}</b>${q.ans.length > 1 && q.need === 1 ? '（複数正答）' : ''}`;
   const mainExp = it.fmt === 'tf' && q.cexp && q.cexp[it.ci] ? `<b>この選択肢：</b>${br(q.cexp[it.ci])}<br><br>${br(q.exp)}` : br(q.exp || '解説は準備中です。');
   const ce = q.cexp ? `<details class="more" ${it.fmt==='mc' && !ok ? 'open' : ''}><summary>選択肢ごとの解説</summary>
@@ -762,7 +819,7 @@ function finish(){
   const n = SES.res.length, c = SES.res.filter(r => r.ok).length, byDom = {}, bySub = {};
   SES.res.forEach(r => { (byDom[r.dc] = byDom[r.dc] || [0,0])[1]++; if(r.ok) byDom[r.dc][0]++;
                          (bySub[r.sc] = bySub[r.sc] || [0,0])[1]++; if(r.ok) bySub[r.sc][0]++; });
-  SES.summary = { t:Date.now(), n, c, rate:pct(c,n), mode:SES.mode, fmt:SES.fmt, src:SES.st.src, maxCombo:SES.maxCombo,
+  SES.summary = { t:Date.now(), n, c, rate:pct(c,n), mode:SES.mode, fmt:SES.fmt, src:SES.st.src, paper:SES.mode === 'weak' ? '' : paperText(SES.st), maxCombo:SES.maxCombo,
                   byDom, bySub, wrongIds:SES.res.filter(r => !r.ok).map(r => r.id) };
   S.hist.unshift(SES.summary); S.hist = S.hist.slice(0, 200); save();
   go('result');
@@ -770,6 +827,11 @@ function finish(){
 
 /* ------------------------- 結果 ＆ 教員への送信 ------------------------- */
 function scopeText(sm){
+  if(sm.paper && /回/.test(sm.paper)) return sm.paper;
+  if(sm.paper) return `${sm.paper}：${scopeTextSub(sm)}`;
+  return scopeTextSub(sm);
+}
+function scopeTextSub(sm){
   const subs = Object.keys(sm.bySub);
   return subs.length <= 6 ? subs.map(subName).join('、') : `${Object.keys(sm.byDom).map(domName).join('、')}（${subs.length}科目）`;
 }
@@ -788,7 +850,7 @@ function formPayload(sm, sid, name){
 }
 function renderResult(){
   const sm = SES.summary, r = sm.rate;
-  setTimeout(() => {
+  if(!SES.replay) setTimeout(() => {
     if(r >= 80){ SFX.fanfare(); confetti(); react('finishHi', { rate:r }); }
     else if(r >= 60) react('finishMd', { rate:r }); else react('finishLo', { rate:r });
   }, 300);
@@ -824,6 +886,7 @@ function renderResult(){
     if(!FORM_READY){ alert('提出先が設定されていません'); return; }
     const sid = $('#sid').value.trim(), name = $('#sname').value.trim();
     if(!sid || !name){ alert('学籍番号と氏名を入力してください'); return; }
+    if(!navigator.onLine){ $('#sendMsg').textContent = '今は通信できません。電波のある場所で、「成績」→「テスト履歴」の［提出］から後で提出できます。'; return; }
     S.student = $('#remember').checked ? { id:sid, name } : {}; save();
     const { p } = formPayload(sm, sid, name);
     if(FORM_CONFIG.sendMode === 'direct'){
@@ -863,9 +926,12 @@ function renderStats(){
       return `<details class="dom"><summary style="display:block">${barRow(`${d.code} ${d.name}`, x.c, x.n)}
         <div class="mute">解いた問題 ${x.u}/${tot[d.code]||0}</div></summary><div class="subs">
         ${Object.entries(Sb).filter(([,s]) => s.dom === d.code).map(([k,s]) => barRow(subName(k), s.c, s.n)).join('') || '<span class="mute">まだ解いていません</span>'}</div></details>`; }).join('')}</div>
-  <div class="card"><h2>🗓 テスト履歴</h2>${S.hist.length ? `<div style="overflow-x:auto"><table><tr><th>日時</th><th>形式</th><th>得点</th><th>正答率</th></tr>
-    ${S.hist.slice(0,30).map(h => `<tr><td>${fmtDate(h.t)}</td><td>${h.mode==='weak'?'🔥':''}${FMT_JA[h.fmt]||''}</td><td>${h.c}/${h.n}</td><td><b>${h.rate}%</b></td></tr>`).join('')}</table></div>`
+  <div class="card"><h2>🗓 テスト履歴</h2>${S.hist.length ? `<div style="overflow-x:auto"><table><tr><th>日時</th><th>形式</th><th>得点</th><th>正答率</th><th></th></tr>
+    ${S.hist.slice(0,30).map((h,i) => `<tr><td>${fmtDate(h.t)}</td><td>${h.mode==='weak'?'🔥':''}${FMT_JA[h.fmt]||''}</td><td>${h.c}/${h.n}</td><td><b>${h.rate}%</b></td><td><button class="chip" data-h="${i}">提出</button></td></tr>`).join('')}</table></div>
+    <p class="mute">［提出］を押すと、そのテストの結果を後から先生に提出できます（圏外で提出できなかったときなど）。</p>`
     : '<span class="mute">まだ履歴がありません</span>'}</div>`;
+  document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+    const h = S.hist[+b.dataset.h]; if(!h) return; SES = { summary:h, done:true, replay:true }; go('result'); });
 }
 
 /* ------------------------- 設定 ------------------------- */
@@ -886,27 +952,75 @@ function renderSettings(){
     <div class="row" style="margin-top:12px">${Object.keys(CAST).map(ev => `<button class="chip" data-ev="${ev}">${ev}</button>`).join('')}</div>
     <p class="mute">↑ 押すと、その場面の登場演出を試せます。</p></div>
   <div class="card"><h2>💾 学習データ（この端末のみ）</h2>
-    <div class="row"><button class="btn ghost" id="exp">書き出し(JSON)</button>
-      <label class="btn ghost">読み込み<input type="file" id="imp" accept=".json" hidden></label>
+    <div class="row"><button class="btn ghost" id="exp">📤 ファイルに書き出す</button>
+      <label class="btn ghost">📥 ファイルから読み込む<input type="file" id="imp" accept=".json,application/json,text/plain" hidden></label>
       <button class="btn ghost" id="clrW">弱点リストを空にする</button>
       <button class="btn ghost" style="color:var(--red)" id="reset">全データ削除</button></div>
-    <p class="mute">機種変更や別のブラウザへ移るときは「書き出し」→「読み込み」で引き継げます。</p></div>`;
+    <p class="mute">機種変更や別のブラウザへ移るときは「書き出す」→ 新しい端末で「読み込む」で引き継げます。</p>
+    <details class="more"><summary>ファイルが使いにくいとき（コピー＆貼り付けで引き継ぐ）</summary>
+      <p class="mute">① 元の端末で［コードをコピー］→ LINEのメモやメールなどに貼って自分に送る。② 新しい端末でそのコードをコピーし、下の枠に貼って［このコードで読み込む］。</p>
+      <div class="row"><button class="btn ghost" id="cpy">📋 コードをコピー</button></div>
+      <textarea class="code" id="codeIn" placeholder="ここにコードを貼り付け"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn ghost" id="codeLoad">このコードで読み込む</button></div></details></div>
+  <div class="card"><h2>📱 アプリについて</h2>
+    <p class="mute" style="margin:0">バージョン ${APP_VER}　／　${isStandalone() ? 'ホーム画面のアイコンから起動中' : 'ブラウザで表示中'}${navigator.serviceWorker && navigator.serviceWorker.controller ? '　／　オフライン対応済み' : ''}<br>
+    結果の提出先：${FORM_READY ? esc(FORM_CONFIG.schoolName || '設定済み') : '未設定'}</p>
+    <button class="btn ghost" id="showInst" style="margin-top:10px">ホーム画面に追加する方法を見る</button></div>`;
   $('#pSound').onchange = e => { S.prefs.sound = e.target.checked; save(); paintMute(); };
   $('#pChara').onchange = e => { S.prefs.chara = e.target.checked; save(); };
   document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => react(b.dataset.ev, { n:5, rate:85 }));
-  $('#exp').onclick = () => { const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type:'application/json' }));
-    a.download = `st-trainer-${new Date().toISOString().slice(0,10)}.json`; a.click(); };
-  $('#imp').onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader();
-    r.onload = () => { try{ const d = JSON.parse(r.result); if(!d.ans) throw 0; S = Object.assign(S, d); save(); alert('読み込みました'); go('stats'); }catch(x){ alert('ファイルの形式が違います'); } };
-    r.readAsText(f); };
+  $('#exp').onclick = async () => {
+    const name = `st-trainer-${new Date().toISOString().slice(0,10)}.json`, text = JSON.stringify(S);
+    try{ const file = new File([text], name, { type:'application/json' });
+      if(navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:'ST国試トレーナー 学習データ' }); return; }
+    }catch(e){ if(e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:'application/json' })); a.download = name; a.click(); };
+  const importText = t => { try{ const d = JSON.parse(String(t).trim()); if(!d || !d.ans) throw 0;
+      if(!confirm('この端末の学習データを、読み込むデータで置き換えます。よろしいですか？')) return;
+      S = Object.assign(S, d); save(); alert('読み込みました'); go('stats'); }catch(x){ alert('データの形式が違います'); } };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importText(r.result); r.readAsText(f); };
+  $('#cpy').onclick = async () => { const t = JSON.stringify(S);
+    try{ await navigator.clipboard.writeText(t); $('#cpy').textContent = '✅ コピーしました'; }
+    catch(e){ $('#codeIn').value = t; $('#codeIn').select(); alert('自動コピーできませんでした。枠の中のコードを長押しして「すべてを選択」→「コピー」してください。'); } };
+  $('#codeLoad').onclick = () => importText($('#codeIn').value);
+  $('#showInst').onclick = () => { S.prefs.hideInstall = false; save(); go('home'); };
   $('#clrW').onclick = () => { if(confirm('弱点リストを空にしますか？')){ S.wrong = {}; save(); alert('空にしました'); } };
   $('#reset').onclick = () => { if(confirm('この端末の成績・履歴をすべて削除します。よろしいですか？')){
     S = { ans:{}, wrong:{}, hist:[], prefs:S.prefs, setup:null, student:{} }; save(); go('home'); } };
 }
 
+/* ------------------------- スマホ対応（ホーム画面追加・オフライン） ------------------------- */
+const APP_VER = '3.3（2026-12-21）';
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_MOBILE = IS_IOS || /Android|Mobile/.test(navigator.userAgent);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if(view === 'home') go('home'); });
+window.addEventListener('appinstalled', () => { installEvt = null; if(view === 'home') go('home'); });
+function installCard(){
+  if(isStandalone() || !IS_MOBILE || S.prefs.hideInstall) return '';
+  const body = IS_IOS
+    ? `<ol><li>Safari の画面下にある <b>共有ボタン</b>（四角から↑が出ているマーク）を押す</li>
+         <li><b>「ホーム画面に追加」</b>を押す（見つからなければ下にスクロール）</li><li>右上の<b>「追加」</b>を押す</li></ol>
+       <b>⚠ iPhoneでは、ブラウザで解いた記録はホーム画面のアイコン側に引き継がれません。</b>これからはアイコンから開いてください（記録を移すときは「設定」→「学習データ」）。`
+    : installEvt ? `<button class="btn mint" id="doInstall" style="width:100%">📲 ホーム画面に追加する</button>`
+    : `<ol><li>Chrome の右上の <b>︙</b>（縦の点3つ）を押す</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を押す</li><li><b>「追加」</b>（または「インストール」）を押す</li></ol>`;
+  return `<div class="install"><button class="x" id="hideInst">閉じる</button><h3>📲 ホーム画面に追加すると、アプリのように使えます</h3>${body}
+    <div class="mute">一度開いたあとは、電波がない場所でも問題を解けます。</div></div>`;
+}
+function bindInstallCard(){
+  const h = $('#hideInst'); if(h) h.onclick = () => { S.prefs.hideInstall = true; save(); go('home'); };
+  const d = $('#doInstall'); if(d) d.onclick = async () => { if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; go('home'); };
+}
+function paintNet(){ document.body.classList.toggle('offline', !navigator.onLine); }
+window.addEventListener('online', paintNet); window.addEventListener('offline', paintNet);
+if(/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.info('オフライン機能を開始できませんでした', e)));
+}
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+
 /* ------------------------- 起動 ------------------------- */
-initBank(); parseCharacters(); paintMute(); go('home');
+initBank(); parseCharacters(); paintMute(); paintNet(); go('home');
 </script>
 </body>
 </html>
